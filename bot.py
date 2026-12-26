@@ -3,7 +3,7 @@ import discord
 from discord import app_commands
 import requests
 
-SNAPSHOT_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/LoCo-Playoff-Monitor/main/playoff_snapshot.json"
+SNAPSHOT_URL = "https://raw.githubusercontent.com/ejk010/LoCo-Playoff-Monitor/main/playoff_snapshot.json"
 TOKEN = os.environ["DISCORD_BOT_TOKEN"]
 
 intents = discord.Intents.default()
