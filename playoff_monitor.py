@@ -297,35 +297,35 @@ def main():
       if playoffs and not state[t]["playoffs"]:
         state[t]["playoffs"] = True
         announcements.append(
-            f"✅ {mention(t)} have clinched a **postseason berth**!"
+            f"✅ The {mention(t)} have clinched a **postseason berth**!"
             f" ({t_w}-{t_l})"
         )
 
       if div_clinched and not state[t]["division"]:
         state[t]["division"] = True
         announcements.append(
-            f"🎉 {mention(t)} have clinched the **{TEAMS[t]['division']}**!"
+            f"🏆 The {mention(t)} have clinched the **{TEAMS[t]['division']}**!"
             f" ({t_w}-{t_l})"
         )
 
       if bye_clinched and not state[t]["bye"]:
         state[t]["bye"] = True
         announcements.append(
-            f"🛫 {mention(t)} have clinched a **First Round Bye** in the {lg}!"
+            f"🎉🎉 The {mention(t)} have clinched a **First Round Bye** in the {lg}!"
             f" ({t_w}-{t_l})"
         )
 
       if one_seed and not state[t]["one_seed"]:
         state[t]["one_seed"] = True
         announcements.append(
-            f"🏆 {mention(t)} have clinched the **#1 seed** in the {lg}!"
+            f"🎉 The {mention(t)} have clinched the **#1 seed** in the {lg}!"
             f" ({t_w}-{t_l})"
         )
 
       if eliminated and not state[t]["eliminated"]:
         state[t]["eliminated"] = True
         announcements.append(
-            f"❌ {mention(t)} have been **eliminated** from postseason"
+            f"❌ The {mention(t)} have been **eliminated** from postseason"
             f" contention. ({t_w}-{t_l})"
         )
 
