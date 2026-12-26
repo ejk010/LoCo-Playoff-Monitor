@@ -1,14 +1,16 @@
+from collections import defaultdict
+from functools import cmp_to_key
 import json
 import os
 import re
-from collections import defaultdict
-import requests
 from bs4 import BeautifulSoup
+import requests
 
 # --- Configuration ---
 LGID = "691"
 WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL")
 STATE_FILE = "playoff_status.json"
+SNAPSHOT_FILE = "playoff_snapshot.json"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -94,204 +96,271 @@ SHORT_TO_FULL = {meta["short"]: full for full, meta in TEAMS.items()}
 
 
 def fetch_soup(url):
-    r = requests.get(url, headers=HEADERS, timeout=15)
-    r.raise_for_status()
-    return BeautifulSoup(r.text, "html.parser")
+  r = requests.get(url, headers=HEADERS, timeout=15)
+  r.raise_for_status()
+  return BeautifulSoup(r.text, "html.parser")
 
 
 def fetch_advanced_standings(tid, own_league, own_div_short):
-    url = f"https://www.pennantchase.com/socialREST/AdvancedStandings.aspx?boot=y&lgid={LGID}&tid={tid}"
-    soup = fetch_soup(url)
-    res = {"record": (0, 0), "div_rec": (0, 0), "lg_rec": (0, 0), "h2h": {}}
-    section = None
+  url = f"https://www.pennantchase.com/socialREST/AdvancedStandings.aspx?boot=y&lgid={LGID}&tid={tid}"
+  soup = fetch_soup(url)
+  res = {"record": (0, 0), "div_rec": (0, 0), "lg_rec": (0, 0), "h2h": {}}
+  section = None
 
-    for tr in soup.find_all("tr"):
-        cols = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
-        if len(cols) < 2:
-            continue
-        label = cols[0].rstrip(":").strip()
-        m = re.search(r"(\d+)\s*-\s*(\d+)", " ".join(cols[1:]))
-        if not m:
-            continue
-        w, l = int(m.group(1)), int(m.group(2))
+  for tr in soup.find_all("tr"):
+    cols = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+    if len(cols) < 2:
+      continue
+    label = cols[0].rstrip(":").strip()
+    m = re.search(r"(\d+)\s*-\s*(\d+)", " ".join(cols[1:]))
+    if not m:
+      continue
+    w, l = int(m.group(1)), int(m.group(2))
 
-        if label == "Record":
-            res["record"] = (w, l)
-        elif label.startswith("American Lea"):
-            section = "AL"
-            if own_league == "AL":
-                res["lg_rec"] = (w, l)
-        elif label.startswith("National Lea"):
-            section = "NL"
-            if own_league == "NL":
-                res["lg_rec"] = (w, l)
-        elif label in ("East", "Central", "West"):
-            if section == own_league and label == own_div_short:
-                res["div_rec"] = (w, l)
-        elif label in SHORT_TO_FULL:
-            res["h2h"][SHORT_TO_FULL[label]] = (w, l)
-    return res
+    if label == "Record":
+      res["record"] = (w, l)
+    elif label.startswith("American Lea"):
+      section = "AL"
+      if own_league == "AL":
+        res["lg_rec"] = (w, l)
+    elif label.startswith("National Lea"):
+      section = "NL"
+      if own_league == "NL":
+        res["lg_rec"] = (w, l)
+    elif label in ("East", "Central", "West"):
+      if section == own_league and label == own_div_short:
+        res["div_rec"] = (w, l)
+    elif label in SHORT_TO_FULL:
+      res["h2h"][SHORT_TO_FULL[label]] = (w, l)
+  return res
 
 
 def fetch_power_rankings():
-    url = f"https://www.pennantchase.com/league/baseball/powerranking?lgid={LGID}"
-    soup = fetch_soup(url)
-    ranks = {}
-    rank = 1
-    for tr in soup.find_all("tr"):
-        text = tr.get_text(" ", strip=True)
-        for team in TEAMS:
-            if team in text and team not in ranks:
-                ranks[team] = rank
-                rank += 1
-                break
-    return ranks
+  url = f"https://www.pennantchase.com/league/baseball/powerranking?lgid={LGID}"
+  soup = fetch_soup(url)
+  ranks = {}
+  rank = 1
+  for tr in soup.find_all("tr"):
+    text = tr.get_text(" ", strip=True)
+    for team in TEAMS:
+      if team in text and team not in ranks:
+        ranks[team] = rank
+        rank += 1
+        break
+  return ranks
 
 
 def win_pct(w, l):
-    return w / (w + l) if (w + l) > 0 else 0.0
+  return w / (w + l) if (w + l) > 0 else 0.0
 
 
 def wins_tiebreaker(a, b, data, ranks):
-    """4-step order: H2H -> Intradivision -> Intraleague -> Power Rankings."""
-    h2h_a = data[a]["h2h"].get(b, (0, 0))
-    h2h_b = (h2h_a[1], h2h_a[0])
-    if win_pct(*h2h_a) != win_pct(*h2h_b):
-        return win_pct(*h2h_a) > win_pct(*h2h_b)
-    if win_pct(*data[a]["div_rec"]) != win_pct(*data[b]["div_rec"]):
-        return win_pct(*data[a]["div_rec"]) > win_pct(*data[b]["div_rec"])
-    if win_pct(*data[a]["lg_rec"]) != win_pct(*data[b]["lg_rec"]):
-        return win_pct(*data[a]["lg_rec"]) > win_pct(*data[b]["lg_rec"])
-    return ranks.get(a, 99) < ranks.get(b, 99)
+  """4-step order: H2H -> Intradivision -> Intraleague -> Power Rankings."""
+  h2h_a = data[a]["h2h"].get(b, (0, 0))
+  h2h_b = (h2h_a[1], h2h_a[0])
+  if win_pct(*h2h_a) != win_pct(*h2h_b):
+    return win_pct(*h2h_a) > win_pct(*h2h_b)
+  if win_pct(*data[a]["div_rec"]) != win_pct(*data[b]["div_rec"]):
+    return win_pct(*data[a]["div_rec"]) > win_pct(*data[b]["div_rec"])
+  if win_pct(*data[a]["lg_rec"]) != win_pct(*data[b]["lg_rec"]):
+    return win_pct(*data[a]["lg_rec"]) > win_pct(*data[b]["lg_rec"])
+  return ranks.get(a, 99) < ranks.get(b, 99)
 
 
 def rank_teams(team_list, data, ranks):
-    from functools import cmp_to_key
-    def cmp(a, b):
-        pa, pb = win_pct(data[a]["w"], data[a]["l"]), win_pct(data[b]["w"], data[b]["l"])
-        if pa != pb:
-            return -1 if pa > pb else 1
-        return -1 if wins_tiebreaker(a, b, data, ranks) else 1
-    return sorted(team_list, key=cmp_to_key(cmp))
+  def cmp(a, b):
+    pa, pb = win_pct(data[a]["w"], data[a]["l"]), win_pct(
+        data[b]["w"], data[b]["l"]
+    )
+    if pa != pb:
+      return -1 if pa > pb else 1
+    return -1 if wins_tiebreaker(a, b, data, ranks) else 1
+
+  return sorted(team_list, key=cmp_to_key(cmp))
 
 
 def load_state():
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r") as f:
-            return json.load(f)
-    return {t: {"playoffs": False, "division": False, "one_seed": False, "eliminated": False} for t in TEAMS}
+  default_entry = {
+      "playoffs": False,
+      "division": False,
+      "bye": False,
+      "one_seed": False,
+      "eliminated": False,
+  }
+  if os.path.exists(STATE_FILE):
+    with open(STATE_FILE, "r") as f:
+      loaded = json.load(f)
+    # Ensure any older state file picks up new keys like "bye"
+    for t in TEAMS:
+      loaded.setdefault(t, dict(default_entry))
+      for k, v in default_entry.items():
+        loaded[t].setdefault(k, v)
+    return loaded
+  return {t: dict(default_entry) for t in TEAMS}
 
 
 def save_state(state):
-    with open(STATE_FILE, "w") as f:
-        json.dump(state, f, indent=2)
+  with open(STATE_FILE, "w") as f:
+    json.dump(state, f, indent=2)
 
 
 def send_discord(content):
-    if not WEBHOOK_URL or not content:
-        return
-    requests.post(WEBHOOK_URL, json={"content": content}, timeout=15)
+  if not WEBHOOK_URL or not content:
+    return
+  requests.post(WEBHOOK_URL, json={"content": content}, timeout=15)
 
 
 def mention(team):
-    short = TEAMS[team]["short"]
-    return TEAM_ROLE_MAP.get(short, f"**{team}**")
+  short = TEAMS[team]["short"]
+  return TEAM_ROLE_MAP.get(short, f"**{team}**")
 
 
 def main():
-    if not WEBHOOK_URL:
-        print("Error: DISCORD_WEBHOOK_URL not set.")
-        return
+  if not WEBHOOK_URL:
+    print("Error: DISCORD_WEBHOOK_URL not set.")
+    return
 
-    state = load_state()
-    ranks = fetch_power_rankings()
-    data = {}
+  state = load_state()
+  ranks = fetch_power_rankings()
+  data = {}
 
-    for team, meta in TEAMS.items():
-        div_short = meta["division"].split()[1]
-        adv = fetch_advanced_standings(meta["tid"], meta["league"], div_short)
-        w, l = adv["record"]
-        data[team] = {
-            "w": w, "l": l,
-            "left": max(0, 162 - (w + l)),
-            "div_rec": adv["div_rec"],
-            "lg_rec": adv["lg_rec"],
-            "h2h": adv["h2h"],
-        }
+  for team, meta in TEAMS.items():
+    div_short = meta["division"].split()[1]
+    adv = fetch_advanced_standings(meta["tid"], meta["league"], div_short)
+    w, l = adv["record"]
+    data[team] = {
+        "w": w,
+        "l": l,
+        "left": max(0, 162 - (w + l)),
+        "div_rec": adv["div_rec"],
+        "lg_rec": adv["lg_rec"],
+        "h2h": adv["h2h"],
+    }
 
-    announcements = []
-    picture_lines = ["**Current LoCo Playoff Picture**"]
+  announcements = []
+  picture_lines = ["**Current LoCo Playoff Picture**"]
 
-    for lg in ["AL", "NL"]:
-        lg_teams = [t for t, m in TEAMS.items() if m["league"] == lg]
-        divs = defaultdict(list)
-        for t in lg_teams:
-            divs[TEAMS[t]["division"]].append(t)
+  for lg in ["AL", "NL"]:
+    lg_teams = [t for t, m in TEAMS.items() if m["league"] == lg]
+    divs = defaultdict(list)
+    for t in lg_teams:
+      divs[TEAMS[t]["division"]].append(t)
 
-        # Evaluate clinches & eliminations
-        for t in lg_teams:
-            t_w, t_l, t_max = data[t]["w"], data[t]["l"], data[t]["w"] + data[t]["left"]
-            rivals = [r for r in divs[TEAMS[t]["division"]] if r != t]
+    # Evaluate clinches & eliminations (each milestone announces independently)
+    for t in lg_teams:
+      t_w, t_l, t_max = (
+          data[t]["w"],
+          data[t]["l"],
+          data[t]["w"] + data[t]["left"],
+      )
+      rivals = [r for r in divs[TEAMS[t]["division"]] if r != t]
 
-            div_clinched = all(
-                (data[r]["w"] + data[r]["left"] < t_w)
-                or (data[r]["w"] + data[r]["left"] == t_w and wins_tiebreaker(t, r, data, ranks))
-                for r in rivals
-            )
-            one_seed = div_clinched and all(
-                (data[o]["w"] + data[o]["left"] < t_w)
-                or (data[o]["w"] + data[o]["left"] == t_w and wins_tiebreaker(t, o, data, ranks))
-                for o in lg_teams if o != t
-            )
-            can_pass = sum(
-                1 for o in lg_teams if o != t and (
-                    data[o]["w"] + data[o]["left"] > t_w
-                    or (data[o]["w"] + data[o]["left"] == t_w and not wins_tiebreaker(t, o, data, ranks))
-                )
-            )
-            playoffs = div_clinched or (can_pass < 6)
-            already_ahead = sum(
-                1 for o in lg_teams if o != t and (
-                    data[o]["w"] > t_max
-                    or (data[o]["w"] == t_max and not wins_tiebreaker(t, o, data, ranks))
-                )
-            )
-            eliminated = already_ahead >= 6
+      div_clinched = all(
+          (data[r]["w"] + data[r]["left"] < t_w)
+          or (
+              data[r]["w"] + data[r]["left"] == t_w
+              and wins_tiebreaker(t, r, data, ranks)
+          )
+          for r in rivals
+      )
+      can_pass_in_lg = sum(
+          1
+          for o in lg_teams
+          if o != t
+          and (
+              data[o]["w"] + data[o]["left"] > t_w
+              or (
+                  data[o]["w"] + data[o]["left"] == t_w
+                  and not wins_tiebreaker(t, o, data, ranks)
+              )
+          )
+      )
 
-            if one_seed and not state[t]["one_seed"]:
-                state[t]["one_seed"] = True
-                announcements.append(f"🏆 {mention(t)} have clinched the **#1 seed** in the {lg}! ({t_w}-{t_l})")
-            if div_clinched and not state[t]["division"]:
-                state[t]["division"] = True
-                announcements.append(f"🎉 {mention(t)} have clinched the **{TEAMS[t]['division']}**! ({t_w}-{t_l})")
-            if playoffs and not state[t]["playoffs"]:
-                state[t]["playoffs"] = True
-                announcements.append(f"✅ {mention(t)} have clinched a **postseason berth**! ({t_w}-{t_l})")
-            if eliminated and not state[t]["eliminated"]:
-                state[t]["eliminated"] = True
-                announcements.append(f"❌ {mention(t)} have been **eliminated** from postseason contention. ({t_w}-{t_l})")
+      playoffs = div_clinched or (can_pass_in_lg < 6)
+      bye_clinched = div_clinched and (can_pass_in_lg <= 1)
+      one_seed = div_clinched and (can_pass_in_lg == 0)
 
-        # Build Playoff Picture (3 Div Winners + 3 Wild Cards)
-        div_winners = [rank_teams(divs[d], data, ranks)[0] for d in sorted(divs)]
-        div_winners = rank_teams(div_winners, data, ranks)
-        wc_pool = [t for t in lg_teams if t not in div_winners]
-        wild_cards = rank_teams(wc_pool, data, ranks)[:3]
+      already_ahead = sum(
+          1
+          for o in lg_teams
+          if o != t
+          and (
+              data[o]["w"] > t_max
+              or (
+                  data[o]["w"] == t_max
+                  and not wins_tiebreaker(t, o, data, ranks)
+              )
+          )
+      )
+      eliminated = already_ahead >= 6
 
-        picture_lines.append(f"\n**__{lg}__**")
-        for i, t in enumerate(div_winners + wild_cards, start=1):
-            label = TEAMS[t]["division"] if i <= 3 else f"WC{i - 3}"
-            badge = ""
-            if state[t]["one_seed"]: badge = " `z`"
-            elif state[t]["division"]: badge = " `y`"
-            elif state[t]["playoffs"]: badge = " `x`"
-            picture_lines.append(f"**{i}.** {t} ({data[t]['w']}-{data[t]['l']}) *{label}*{badge}")
+      if playoffs and not state[t]["playoffs"]:
+        state[t]["playoffs"] = True
+        announcements.append(
+            f"✅ {mention(t)} have clinched a **postseason berth**!"
+            f" ({t_w}-{t_l})"
+        )
 
-    save_state(state)
+      if div_clinched and not state[t]["division"]:
+        state[t]["division"] = True
+        announcements.append(
+            f"🎉 {mention(t)} have clinched the **{TEAMS[t]['division']}**!"
+            f" ({t_w}-{t_l})"
+        )
 
-    for msg in announcements:
-        send_discord(msg)
-    send_discord("\n".join(picture_lines))
+      if bye_clinched and not state[t]["bye"]:
+        state[t]["bye"] = True
+        announcements.append(
+            f"🛫 {mention(t)} have clinched a **First Round Bye** in the {lg}!"
+            f" ({t_w}-{t_l})"
+        )
+
+      if one_seed and not state[t]["one_seed"]:
+        state[t]["one_seed"] = True
+        announcements.append(
+            f"🏆 {mention(t)} have clinched the **#1 seed** in the {lg}!"
+            f" ({t_w}-{t_l})"
+        )
+
+      if eliminated and not state[t]["eliminated"]:
+        state[t]["eliminated"] = True
+        announcements.append(
+            f"❌ {mention(t)} have been **eliminated** from postseason"
+            f" contention. ({t_w}-{t_l})"
+        )
+
+    # Build Playoff Picture (3 Div Winners + 3 Wild Cards)
+    div_winners = [rank_teams(divs[d], data, ranks)[0] for d in sorted(divs)]
+    div_winners = rank_teams(div_winners, data, ranks)
+    wc_pool = [t for t in lg_teams if t not in div_winners]
+    wild_cards = rank_teams(wc_pool, data, ranks)[:3]
+
+    picture_lines.append(f"\n**__{lg}__**")
+    for i, t in enumerate(div_winners + wild_cards, start=1):
+      label = TEAMS[t]["division"] if i <= 3 else f"WC{i - 3}"
+      badge = ""
+      if state[t]["one_seed"]:
+        badge = " `z`"
+      elif state[t]["bye"]:
+        badge = " `b`"
+      elif state[t]["division"]:
+        badge = " `y`"
+      elif state[t]["playoffs"]:
+        badge = " `x`"
+      picture_lines.append(
+          f"**{i}.** {t} ({data[t]['w']}-{data[t]['l']}) *{label}*{badge}"
+      )
+
+  save_state(state)
+
+  # Save snapshot for the /playoff-picture Discord bot
+  with open(SNAPSHOT_FILE, "w") as f:
+    json.dump({"picture": "\n".join(picture_lines)}, f, indent=2)
+
+  # ONLY post clinch/elimination alerts automatically
+  for msg in announcements:
+    send_discord(msg)
 
 
 if __name__ == "__main__":
-    main()
+  main()
