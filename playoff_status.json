@@ -32,7 +32,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Chicago White Sox": {
     "playoffs": false,
@@ -165,7 +165,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Cincinnati Reds": {
     "playoffs": false,
@@ -175,7 +175,7 @@
     "eliminated": true
   },
   "San Diego Padres": {
-    "playoffs": false,
+    "playoffs": true,
     "division": false,
     "bye": false,
     "one_seed": false,
