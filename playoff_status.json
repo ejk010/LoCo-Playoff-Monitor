@@ -1,7 +1,7 @@
 {
   "Baltimore Orioles": {
-    "playoffs": false,
-    "division": false,
+    "playoffs": true,
+    "division": true,
     "bye": false,
     "one_seed": false,
     "eliminated": false
