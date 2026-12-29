@@ -176,7 +176,7 @@
   },
   "San Diego Padres": {
     "playoffs": true,
-    "division": false,
+    "division": true,
     "bye": false,
     "one_seed": false,
     "eliminated": false
