@@ -67,7 +67,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Oakland Athletics": {
     "playoffs": false,
@@ -95,14 +95,14 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Los Angeles Angels": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Miami Marlins": {
     "playoffs": false,
