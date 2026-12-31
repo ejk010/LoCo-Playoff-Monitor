@@ -2,7 +2,7 @@
   "Baltimore Orioles": {
     "playoffs": true,
     "division": true,
-    "bye": false,
+    "bye": true,
     "one_seed": false,
     "eliminated": false
   },
@@ -18,7 +18,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Toronto Blue Jays": {
     "playoffs": false,
@@ -36,8 +36,8 @@
   },
   "Chicago White Sox": {
     "playoffs": true,
-    "division": false,
-    "bye": false,
+    "division": true,
+    "bye": true,
     "one_seed": false,
     "eliminated": false
   },
@@ -60,7 +60,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   },
   "Minnesota Twins": {
     "playoffs": false,
@@ -140,7 +140,7 @@
     "eliminated": true
   },
   "Chicago Cubs": {
-    "playoffs": false,
+    "playoffs": true,
     "division": false,
     "bye": false,
     "one_seed": false,
@@ -177,7 +177,7 @@
   "San Diego Padres": {
     "playoffs": true,
     "division": true,
-    "bye": false,
+    "bye": true,
     "one_seed": false,
     "eliminated": false
   },
@@ -207,6 +207,6 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": true
   }
 }
