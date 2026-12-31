@@ -4,209 +4,239 @@
     "division": true,
     "bye": true,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Boston Red Sox": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "New York Yankees": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Toronto Blue Jays": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Tampa Bay Rays": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Chicago White Sox": {
     "playoffs": true,
     "division": true,
     "bye": true,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Cleveland Indians": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Kansas City Royals": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Detroit Tigers": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Minnesota Twins": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Oakland Athletics": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Houston Astros": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Seattle Mariners": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Texas Rangers": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Los Angeles Angels": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Miami Marlins": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Philadelphia Phillies": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Atlanta Braves": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "New York Mets": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Washington Nationals": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Chicago Cubs": {
     "playoffs": true,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Milwaukee Brewers": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Pittsburgh Pirates": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "St. Louis Cardinals": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "Cincinnati Reds": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   },
   "San Diego Padres": {
     "playoffs": true,
     "division": true,
     "bye": true,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Los Angeles Dodgers": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Arizona Diamondbacks": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "Colorado Rockies": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false
+    "eliminated": false,
+    "locked_seed": null
   },
   "San Francisco Giants": {
     "playoffs": false,
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": true
+    "eliminated": true,
+    "locked_seed": null
   }
 }
