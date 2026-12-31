@@ -184,13 +184,13 @@ def load_state():
       "playoffs": False,
       "division": False,
       "bye": False,
-      "one_seed": False,
+      "locked_seed": None,
       "eliminated": False,
   }
   if os.path.exists(STATE_FILE):
     with open(STATE_FILE, "r") as f:
       loaded = json.load(f)
-    # Ensure any older state file picks up new keys like "bye"
+    # Ensure any older state file picks up new keys like "bye" and "locked_seed"
     for t in TEAMS:
       loaded.setdefault(t, dict(default_entry))
       for k, v in default_entry.items():
@@ -278,7 +278,6 @@ def main():
 
       playoffs = div_clinched or (can_pass_in_lg < 6)
       bye_clinched = div_clinched and (can_pass_in_lg <= 1)
-      one_seed = div_clinched and (can_pass_in_lg == 0)
 
       already_ahead = sum(
           1
@@ -315,13 +314,6 @@ def main():
             f" ({t_w}-{t_l})"
         )
 
-      if one_seed and not state[t]["one_seed"]:
-        state[t]["one_seed"] = True
-        announcements.append(
-            f"🎉 The {mention(t)} have clinched the **#1 seed** in the {lg}!"
-            f" ({t_w}-{t_l})"
-        )
-
       if eliminated and not state[t]["eliminated"]:
         state[t]["eliminated"] = True
         announcements.append(
@@ -338,18 +330,66 @@ def main():
     picture_lines.append(f"\n**__{lg}__**")
     for i, t in enumerate(div_winners + wild_cards, start=1):
       label = TEAMS[t]["division"] if i <= 3 else f"WC{i - 3}"
-      badge = ""
-      if state[t]["one_seed"]:
-        badge = " `z`"
-      elif state[t]["bye"]:
-        badge = " `b`"
-      elif state[t]["division"]:
-        badge = " `y`"
-      elif state[t]["playoffs"]:
-        badge = " `x`"
-      picture_lines.append(
-          f"**{i}.** {t} ({data[t]['w']}-{data[t]['l']}) *{label}*{badge}"
+      t_w, t_l, t_max = (
+          data[t]["w"],
+          data[t]["l"],
+          data[t]["w"] + data[t]["left"],
       )
+
+      # Check if this team is mathematically locked into its exact seed (1-6)
+      if state[t]["playoffs"] and state[t].get("locked_seed") is None:
+        pool = div_winners if i <= 3 else lg_teams
+        guaranteed_ahead = sum(
+            1
+            for o in pool
+            if o != t
+            and (
+                data[o]["w"] > t_max
+                or (
+                    data[o]["w"] == t_max
+                    and not wins_tiebreaker(t, o, data, ranks)
+                )
+            )
+        )
+        can_pass = sum(
+            1
+            for o in pool
+            if o != t
+            and (
+                data[o]["w"] + data[o]["left"] > t_w
+                or (
+                    data[o]["w"] + data[o]["left"] == t_w
+                    and not wins_tiebreaker(t, o, data, ranks)
+                )
+            )
+        )
+        if guaranteed_ahead == can_pass == (i - 1):
+          state[t]["locked_seed"] = i
+          seed_name = (
+              f"the **#{i} seed** ({label})" if i <= 3 else f"**{label}**"
+          )
+          announcements.append(
+              f"🔒 The {mention(t)} are officially locked into {seed_name} in"
+              f" the {lg}! ({t_w}-{t_l})"
+          )
+
+      badges = ""
+      if state[t]["division"]:
+        badges += "y"
+      if state[t]["bye"]:
+        badges += "b"
+      if not badges and state[t]["playoffs"]:
+        badges = "x"
+      badge = f" `{badges}`" if badges else ""
+      lock_icon = " 🔒" if state[t].get("locked_seed") == i else ""
+      picture_lines.append(
+          f"**{i}.** {t} ({data[t]['w']}-{data[t]['l']}) *{label}*{badge}{lock_icon}"
+      )
+
+  picture_lines.append(
+      "\n*Key: `x` = Clinched Postseason | `y` = Clinched Division | `b` ="
+      " First Round Bye | 🔒 = Locked into Seed*"
+  )
 
   save_state(state)
 
