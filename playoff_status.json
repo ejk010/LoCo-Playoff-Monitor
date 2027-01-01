@@ -148,7 +148,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false,
+    "eliminated": true,
     "locked_seed": null
   },
   "Washington Nationals": {
@@ -180,7 +180,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false,
+    "eliminated": true,
     "locked_seed": null
   },
   "St. Louis Cardinals": {
