@@ -120,7 +120,7 @@
     "locked_seed": null
   },
   "Miami Marlins": {
-    "playoffs": false,
+    "playoffs": true,
     "division": false,
     "bye": false,
     "one_seed": false,
@@ -161,7 +161,7 @@
   },
   "Chicago Cubs": {
     "playoffs": true,
-    "division": false,
+    "division": true,
     "bye": false,
     "one_seed": false,
     "eliminated": false,
@@ -205,7 +205,7 @@
     "bye": true,
     "one_seed": false,
     "eliminated": false,
-    "locked_seed": null
+    "locked_seed": 1
   },
   "Los Angeles Dodgers": {
     "playoffs": false,
