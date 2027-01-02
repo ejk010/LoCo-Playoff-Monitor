@@ -128,7 +128,7 @@
     "locked_seed": null
   },
   "Philadelphia Phillies": {
-    "playoffs": false,
+    "playoffs": true,
     "division": false,
     "bye": false,
     "one_seed": false,
