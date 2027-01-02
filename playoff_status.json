@@ -80,12 +80,12 @@
     "locked_seed": null
   },
   "Oakland Athletics": {
-    "playoffs": false,
+    "playoffs": true,
     "division": false,
     "bye": false,
     "one_seed": false,
     "eliminated": false,
-    "locked_seed": null
+    "locked_seed": 3
   },
   "Houston Astros": {
     "playoffs": false,
@@ -228,7 +228,7 @@
     "division": false,
     "bye": false,
     "one_seed": false,
-    "eliminated": false,
+    "eliminated": true,
     "locked_seed": null
   },
   "San Francisco Giants": {
